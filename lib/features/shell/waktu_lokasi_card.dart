@@ -133,11 +133,20 @@ class _WaktuLokasiCardState extends State<WaktuLokasiCard> {
           '${posisi.latitude.toStringAsFixed(4)}, '
           '${posisi.longitude.toStringAsFixed(4)}';
 
+      // Koordinat ditampilkan SEKARANG, sebelum menunggu nama tempat.
+      // Penerjemah koordinat milik HP tidak punya batas waktu sendiri, dan
+      // pada banyak perangkat (tanpa layanan Google, sinyal lemah) ia tidak
+      // pernah menjawab — kartu lalu macet di "mencari lokasi" selamanya.
+      setState(() {
+        _status = _Lokasi.siap;
+        _tempat = nama;
+      });
+
       try {
         final tempat = await placemarkFromCoordinates(
           posisi.latitude,
           posisi.longitude,
-        );
+        ).timeout(const Duration(seconds: 8));
         if (tempat.isNotEmpty) {
           final p = tempat.first;
           final bagian = [

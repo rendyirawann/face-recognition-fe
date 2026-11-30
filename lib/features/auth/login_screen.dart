@@ -163,8 +163,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       enabled: !_busy,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       onChanged: (_) => setState(() {}),
-                      style: TextStyle(
-                        color: ClayTheme.textStrong,
+                      // fieldText, bukan textStrong: kotak isian selalu
+                      // terang, dan textStrong pada tema gelap juga terang
+                      // sehingga angka yang diketik tidak terlihat.
+                      style: const TextStyle(
+                        color: ClayTheme.fieldText,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.6,

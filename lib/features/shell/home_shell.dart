@@ -84,7 +84,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   /// Tab yang tersedia beserta layarnya, disusun dari izin akun.
-  ({List<ClayNavItem> items, List<Widget> pages}) _buildTabs() {
+  ({List<ClayNavItem> items, List<Widget> pages, List<String> keys}) _buildTabs() {
     final summary = _summary;
     final items = <ClayNavItem>[
       const ClayNavItem(
@@ -93,7 +93,23 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         label: 'Beranda',
       ),
     ];
-    final pages = <Widget>[BerandaTab(summary: summary, onRefresh: _load)];
+    // Kunci tiap tab, sejajar dengan `items`/`pages`. Dipakai kartu menu
+    // Layanan di beranda untuk berpindah ke tab yang benar.
+    final keys = <String>['beranda'];
+    final user = ref.read(currentUserProvider);
+    final punyaKartu =
+        user?.students.any((s) => (s.cardCode ?? '').isNotEmpty) ?? false;
+    final pages = <Widget>[
+      BerandaTab(
+        summary: summary,
+        onRefresh: _load,
+        menuTambahan: [if (punyaKartu) 'kartu'],
+        onBukaMenu: (menu) {
+          final i = _buildTabs().keys.indexOf(menu);
+          if (i >= 0) setState(() => _index = i);
+        },
+      ),
+    ];
 
     if (summary?.hasMenu('absensi') ?? false) {
       items.add(
@@ -104,6 +120,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
       );
       pages.add(const AbsensiScreen());
+      keys.add('absensi');
     }
 
     // PKL muncul HANYA bila server menyatakan siswanya sedang menjalani
@@ -118,13 +135,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
       );
       pages.add(const PklScreen());
+      keys.add('pkl');
     }
 
     // Kartu: untuk akun yang punya siswa tertaut dengan kode kartu (siswa
     // sendiri, atau orang tua). Ditaruh PALING AKHIR agar indeks tab yang
     // sudah ada tidak bergeser.
-    final user = ref.read(currentUserProvider);
-    if (user?.students.any((s) => (s.cardCode ?? '').isNotEmpty) ?? false) {
+    if (punyaKartu) {
       items.add(
         const ClayNavItem(
           icon: Icons.qr_code_2_outlined,
@@ -133,9 +150,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
       );
       pages.add(const KartuScreen());
+      keys.add('kartu');
     }
 
-    return (items: items, pages: pages);
+    return (items: items, pages: pages, keys: keys);
   }
 
   @override

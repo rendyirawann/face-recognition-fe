@@ -13,10 +13,24 @@ import 'waktu_lokasi_card.dart';
 /// sekolah: "berapa yang hadir hari ini?" Karena itu isi beranda berubah
 /// mengikuti akun, bukan menampilkan semua kartu untuk semua orang.
 class BerandaTab extends StatelessWidget {
-  const BerandaTab({super.key, required this.summary, required this.onRefresh});
+  const BerandaTab({
+    super.key,
+    required this.summary,
+    required this.onRefresh,
+    this.onBukaMenu,
+    this.menuTambahan = const [],
+  });
 
   final HomeSummary? summary;
   final Future<void> Function() onRefresh;
+
+  /// Dipanggil saat kartu menu Layanan diketuk, dengan kunci menunya
+  /// (`absensi`, `pkl`, `kartu`). Shell yang memindahkan tab.
+  final void Function(String menu)? onBukaMenu;
+
+  /// Menu yang tidak berasal dari server, mis. `kartu` (tersedia bila akun
+  /// punya kode kartu siswa).
+  final List<String> menuTambahan;
 
   @override
   Widget build(BuildContext context) {
@@ -59,35 +73,11 @@ class BerandaTab extends StatelessWidget {
 
             // --- Menu yang tersedia ---
             const _SectionLabel('Layanan'),
-            _MenuGrid(menus: s.availableMenus),
-
-            const SizedBox(height: 20),
-            ClaySurface(
-              sunken: true,
-              radius: ClayTheme.radiusSmall,
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 18,
-                    color: ClayTheme.textMuted,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Layanan lain dari lingkungan Pemerintah Provinsi Sumatera '
-                      'Utara akan ditambahkan ke Jargon GO secara bertahap.',
-                      style: TextStyle(
-                        color: ClayTheme.textMuted,
-                        fontSize: 11.5,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            _MenuGrid(
+              menus: [...s.availableMenus, ...menuTambahan],
+              onTap: onBukaMenu,
             ),
+
           ],
         ),
       ),
@@ -415,9 +405,10 @@ class _SchoolCard extends StatelessWidget {
 }
 
 class _MenuGrid extends StatelessWidget {
-  const _MenuGrid({required this.menus});
+  const _MenuGrid({required this.menus, this.onTap});
 
   final List<String> menus;
+  final void Function(String menu)? onTap;
 
   /// Metadata menu. Getter, bukan `static const`: nilainya memuat warna
   /// tema yang kini ditentukan saat berjalan, bukan saat kompilasi.
@@ -440,6 +431,13 @@ class _MenuGrid extends StatelessWidget {
       ClayTheme.success,
       ClayTheme.successSoft,
     ),
+    'kartu': (
+      Icons.qr_code_2_rounded,
+      'Kartu Saya',
+      'QR / barcode absen',
+      ClayTheme.info,
+      ClayTheme.infoSoft,
+    ),
   };
 
   @override
@@ -457,6 +455,7 @@ class _MenuGrid extends StatelessWidget {
         final (icon, title, subtitle, color, background) = _meta[key]!;
         return ClaySurface(
           padding: const EdgeInsets.all(16),
+          onTap: onTap == null ? null : () => onTap!(key),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
