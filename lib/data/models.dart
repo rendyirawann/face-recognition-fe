@@ -419,6 +419,7 @@ class LinkedStudent {
     required this.fullName,
     this.nisn,
     this.nis,
+    this.cardCode,
     required this.schoolId,
     required this.schoolName,
     this.classroomName,
@@ -429,6 +430,9 @@ class LinkedStudent {
   final String fullName;
   final String? nisn;
   final String? nis;
+
+  /// Isi QR/barcode kartu siswa. Null bila server belum diperbarui.
+  final String? cardCode;
   final String schoolId;
   final String schoolName;
   final String? classroomName;
@@ -441,6 +445,7 @@ class LinkedStudent {
     fullName: j['full_name'] as String? ?? '-',
     nisn: j['nisn'] as String?,
     nis: j['nis'] as String?,
+    cardCode: j['card_code'] as String?,
     schoolId: j['school_id'] as String? ?? '',
     schoolName: j['school_name'] as String? ?? '-',
     classroomName: j['classroom_name'] as String?,
@@ -452,6 +457,7 @@ class LinkedStudent {
     'full_name': fullName,
     'nisn': nisn,
     'nis': nis,
+    'card_code': cardCode,
     'school_id': schoolId,
     'school_name': schoolName,
     'classroom_name': classroomName,

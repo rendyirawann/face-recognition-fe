@@ -117,6 +117,7 @@ dependencies:
   # diubah bentuknya, dan di tengah tema claymorphism ia terlihat seperti
   # elemen dari aplikasi lain.
   custom_refresh_indicator: ^4.0.2
+  barcode_widget: ^2.0.4
 
 dev_dependencies:
   flutter_test:

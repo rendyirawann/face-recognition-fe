@@ -11,6 +11,7 @@ import '../../data/jargon_models.dart';
 import '../../providers.dart';
 import '../pkl/pkl_screen.dart';
 import '../absensi/absensi_screen.dart';
+import '../kartu/kartu_screen.dart';
 import 'beranda_tab.dart';
 import 'notifikasi_screen.dart';
 import 'profile_screen.dart';
@@ -117,6 +118,21 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
       );
       pages.add(const PklScreen());
+    }
+
+    // Kartu: untuk akun yang punya siswa tertaut dengan kode kartu (siswa
+    // sendiri, atau orang tua). Ditaruh PALING AKHIR agar indeks tab yang
+    // sudah ada tidak bergeser.
+    final user = ref.read(currentUserProvider);
+    if (user?.students.any((s) => (s.cardCode ?? '').isNotEmpty) ?? false) {
+      items.add(
+        const ClayNavItem(
+          icon: Icons.qr_code_2_outlined,
+          activeIcon: Icons.qr_code_2_rounded,
+          label: 'Kartu',
+        ),
+      );
+      pages.add(const KartuScreen());
     }
 
     return (items: items, pages: pages);
