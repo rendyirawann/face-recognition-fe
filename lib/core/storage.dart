@@ -125,8 +125,21 @@ class Storage {
   /// membuat aplikasi berkedip dari terang ke gelap saat dibuka.
   bool? temaGelap() => _prefs.getBool(_kTemaGelap);
 
-  Future<void> simpanTemaGelap(bool gelap) =>
-      _prefs.setBool(_kTemaGelap, gelap);
+  static const _kModeTema = 'tema_mode';
+
+  /// `terang`, `gelap`, atau `sistem`. Pengguna lama yang pernah memilih
+  /// lewat sakelar dua pilihan tetap mendapat pilihannya; yang belum pernah
+  /// memilih mengikuti sistem.
+  String modeTema() {
+    final m = _prefs.getString(_kModeTema);
+    if (m == 'terang' || m == 'gelap' || m == 'sistem') return m!;
+    final lama = temaGelap();
+    if (lama == null) return 'sistem';
+    return lama ? 'gelap' : 'terang';
+  }
+
+  Future<void> simpanModeTema(String mode) =>
+      _prefs.setString(_kModeTema, mode);
 
   // ---------------- Alamat server ----------------
 

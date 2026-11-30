@@ -38,7 +38,7 @@ class SidebarMenu extends StatelessWidget {
     required this.onPilihTab,
     required this.onTutup,
     this.lainnya = const [],
-    this.gelap = true,
+    this.modeTema = 'sistem',
     this.onGantiTema,
   });
 
@@ -56,10 +56,11 @@ class SidebarMenu extends StatelessWidget {
   final List<SidebarItem> lainnya;
 
   /// Tema yang sedang aktif, untuk menandai pilihan mana yang terpilih.
-  final bool gelap;
+  /// `terang`, `gelap`, atau `sistem`.
+  final String modeTema;
 
   /// Bila null, pemilih tema tidak digambar sama sekali.
-  final ValueChanged<bool>? onGantiTema;
+  final ValueChanged<String>? onGantiTema;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +115,7 @@ class SidebarMenu extends StatelessWidget {
                 ),
               ),
               if (onGantiTema != null)
-                _PilihTema(gelap: gelap, onGanti: onGantiTema!),
+                _PilihTema(mode: modeTema, onGanti: onGantiTema!),
               const SizedBox(height: 12),
               Text(
                 'Jargon GO',
@@ -316,32 +317,28 @@ class _Baris extends StatelessWidget {
 /// yang menyala. Dua tombol berlabel menampilkan KEDUA pilihan sekaligus,
 /// dengan yang aktif digambar tenggelam.
 class _PilihTema extends StatelessWidget {
-  const _PilihTema({required this.gelap, required this.onGanti});
+  const _PilihTema({required this.mode, required this.onGanti});
 
-  final bool gelap;
-  final ValueChanged<bool> onGanti;
+  final String mode;
+  final ValueChanged<String> onGanti;
 
   @override
   Widget build(BuildContext context) {
+    Widget tombol(IconData ikon, String label, String nilai) => Expanded(
+      child: _Tombol(
+        ikon: ikon,
+        label: label,
+        aktif: mode == nilai,
+        onTap: () => onGanti(nilai),
+      ),
+    );
     return Row(
       children: [
-        Expanded(
-          child: _Tombol(
-            ikon: Icons.light_mode_rounded,
-            label: 'Terang',
-            aktif: !gelap,
-            onTap: () => onGanti(false),
-          ),
-        ),
+        tombol(Icons.light_mode_rounded, 'Terang', 'terang'),
         const SizedBox(width: 8),
-        Expanded(
-          child: _Tombol(
-            ikon: Icons.dark_mode_rounded,
-            label: 'Gelap',
-            aktif: gelap,
-            onTap: () => onGanti(true),
-          ),
-        ),
+        tombol(Icons.dark_mode_rounded, 'Gelap', 'gelap'),
+        const SizedBox(width: 8),
+        tombol(Icons.brightness_auto_rounded, 'Sistem', 'sistem'),
       ],
     );
   }

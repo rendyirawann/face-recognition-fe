@@ -199,13 +199,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         peran: _summary?.roleLabel ?? user?.roleLabel ?? 'Jargon GO',
         aktif: index,
         onTutup: () => _drawer.close?.call(),
-        gelap: ref.watch(temaGelapProvider),
-        onGantiTema: (gelap) {
+        modeTema: ref.watch(modeTemaProvider),
+        onGantiTema: (mode) {
           // Disimpan DAN dipasang ke state provider. Menyimpan saja tidak
           // mengubah tampilan sampai aplikasi dibuka lagi; menyetel provider
           // saja membuat pilihannya hilang setelah aplikasi ditutup.
-          ref.read(storageProvider).simpanTemaGelap(gelap);
-          ref.read(temaGelapProvider.notifier).state = gelap;
+          ref.read(storageProvider).simpanModeTema(mode);
+          ref.read(modeTemaProvider.notifier).state = mode;
         },
         onPilihTab: (i) => setState(() => _index = i),
         tab: [

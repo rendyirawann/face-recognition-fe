@@ -1,3 +1,5 @@
+import 'dart:ui' show Brightness, PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/api_client.dart';
@@ -63,11 +65,27 @@ final currentUserProvider = StateProvider<UserProfile?>((ref) {
 ///
 /// `ClayTheme.pakai` dipanggil di sini juga, bukan hanya di UI: warna dibaca
 /// lewat getter statis dan harus sudah benar sebelum widget dibangun.
-final temaGelapProvider = StateProvider<bool>((ref) {
-  final tersimpan = ref.watch(storageProvider).temaGelap() ?? true;
-  ClayTheme.pakai(gelap: tersimpan);
-  return tersimpan;
+final temaGelapProvider = Provider<bool>((ref) {
+  final mode = ref.watch(modeTemaProvider);
+  final gelap = switch (mode) {
+    'gelap' => true,
+    'terang' => false,
+    _ => ref.watch(kecerahanSistemProvider) == Brightness.dark,
+  };
+  ClayTheme.pakai(gelap: gelap);
+  return gelap;
 });
+
+/// Pilihan pengguna: `terang`, `gelap`, atau `sistem` (bawaan).
+final modeTemaProvider = StateProvider<String>(
+  (ref) => ref.watch(storageProvider).modeTema(),
+);
+
+/// Kecerahan tema sistem HP saat ini. Diperbarui oleh JargonApp saat
+/// pengguna (atau jadwal malam HP) mengganti terang/gelap.
+final kecerahanSistemProvider = StateProvider<Brightness>(
+  (ref) => PlatformDispatcher.instance.platformBrightness,
+);
 
 /// Jumlah notifikasi belum dibaca, untuk lencana ikon lonceng.
 ///

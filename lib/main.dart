@@ -77,10 +77,26 @@ class JargonApp extends ConsumerStatefulWidget {
   ConsumerState<JargonApp> createState() => _JargonAppState();
 }
 
-class _JargonAppState extends ConsumerState<JargonApp> {
+class _JargonAppState extends ConsumerState<JargonApp>
+    with WidgetsBindingObserver {
+  // Mode "Sistem": ikut berganti saat HP berpindah terang/gelap tanpa
+  // aplikasi perlu dibuka ulang.
+  @override
+  void didChangePlatformBrightness() {
+    ref.read(kecerahanSistemProvider.notifier).state =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     // Dipanggil klien HTTP ketika penyegaran token gagal. Profil disetel ke
     // null DAN stack dikosongkan — keduanya perlu, lihat doc `navigatorKey`.
